@@ -26,68 +26,61 @@ footer{flex:none;height:clamp(34px,7vh,68px);margin-bottom:2vh}
 footer button{font:26px Georgia;width:48px;height:100%}
 @media(max-height:460px){.mast{padding-block:0}footer{margin:0}h1 em{display:inline;margin-left:6px}}
 </style>
-<section><div class="mast"><h1>Bathroom Cinema <em>For Kris</em></h1><button id="choose" onclick="get('folder').click()">Choose Drive folder</button><input hidden type=file webkitdirectory multiple id=folder onchange="choose(this)"><button hidden id=shuffle onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
+<section><div class="mast"><h1>Bathroom Cinema <em>For Kris</em></h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
 <footer><button aria-label="Scroll left" onclick="pan(-1)">←</button><i></i><i></i><i></i><i></i><button aria-label="Scroll right" onclick="pan(1)">→</button></footer>
 <dialog aria-labelledby=title><header><span id=count></span><button aria-label=Close onclick="this.closest('dialog').close()">×</button></header><img id=still alt=""><nav><button aria-label=Previous onclick="show(pos-1)">←</button><div aria-live=polite><span id=title></span><small><span id=year></span> · <a target=_blank rel=noopener>IMDb ↗</a></small></div><button aria-label=Next onclick="show(pos+1)">→</button></nav></dialog>
 <script>
-// Match files from the selected Drive folder locally. No upload.
+// Each still uses a Drive file ID and its original width-to-height ratio.
 const films = [
-  {"name": "The Shining", "year": "1980", "id": "0081505", "note": "Jack", "r": 1.7756729810568295, "drive": "The_Shining_1980_Jack_Smiling.png"},
-  {"name": "The Shining", "year": "1980", "id": "0081505", "note": "The red bathroom", "r": 1.7756729810568295, "drive": "The_Shining_1980_Red_Bathroom.png"},
-  {"name": "Minnie and Moskowitz", "year": "1971", "id": "0067433", "note": "", "r": 1.8479307025986524, "drive": "Minnie_and_Moskowitz_1971_Mustache.png"},
-  {"name": "Opening Night", "year": "1977", "id": "0079672", "note": "", "r": 1.814498933901919, "drive": "Opening_Night_1977_Bathroom.webp"},
-  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Print", "r": 1.7777777777777777, "drive": "28_Beautiful_Boy_2018_Stall_Floor_Print.tiff"},
-  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "With text", "r": 1.7777777777777777, "drive": "PROVISIONAL_Beautiful_Boy_2018_Stall_Floor_Text.webp"},
-  {"name": "Mean Girls", "year": "2004", "id": "0377092", "note": "", "r": 1.7777777777777777, "drive": "27_Mean_Girls_2004_Lunch.webp"},
-  {"name": "The Edge of Seventeen", "year": "2016", "id": "1878870", "note": "", "r": 1.871345029239766, "drive": "29_The_Edge_of_Seventeen_2016.webp"},
-  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Behind the scenes", "r": 0.66625, "drive": "28_Beautiful_Boy_2018_Behind_The_Scenes.webp"},
-  {"name": "True Detective", "year": "2014", "id": "2356777", "note": "Season 1", "r": 1.7777777777777777, "drive": "26_True_Detective_Mirror.webp"},
-  {"name": "The Walking Dead", "year": "2010", "id": "1520211", "note": "", "r": 1.3534591194968553, "drive": "25_The_Walking_Dead_Shaving.webp"},
-  {"name": "Punch-Drunk Love", "year": "2002", "id": "0272338", "note": "", "r": 2.397003745318352, "drive": "24_Punch_Drunk_Love_2002.webp"},
-  {"name": "Gremlins 2: The New Batch", "year": "1990", "id": "0099700", "note": "", "r": 1.7761332099907492, "drive": "22_Gremlins_2_1990_Wedding_Dress.webp"},
-  {"name": "American Beauty", "year": "1999", "id": "0169547", "note": "", "r": 1.5347721822541966, "drive": "23_American_Beauty_1999_Rose_Petal_Bath.webp"},
-  {"name": "Carrie", "year": "1976", "id": "0074285", "note": "", "r": 1.4017094017094016, "drive": "PROVISIONAL_Carrie_1976_Bathtub_Needs_HD.webp"},
-  {"name": "The Color of Pomegranates", "year": "1969", "id": "0063555", "note": "", "r": 1.370112945264987, "drive": "21_Color_of_Pomegranates_1969_Bathhouse.webp"},
-  {"name": "Sorry to Bother You", "year": "2018", "id": "5688932", "note": "", "r": 1.7772511848341233, "drive": "20_Sorry_to_Bother_You_2018_Toilet.webp"},
-  {"name": "Candyman", "year": "1992", "id": "0103919", "note": "", "r": 1.839080459770115, "drive": "19_Candyman_1992_Bathroom.webp"},
-  {"name": "The Sopranos", "year": "1999", "id": "0141842", "note": "No Show", "r": 1.7526041666666667, "drive": "09_The_Sopranos_No_Show.webp"},
-  {"name": "Shadows", "year": "1959", "id": "0053270", "note": "", "r": 1.3291828793774318, "drive": "PROVISIONAL_Shadows_Bathroom_Doorway.webp"},
-  {"name": "Ghost Dog: The Way of the Samurai", "year": "1999", "id": "0165798", "note": "", "r": 1.7810760667903525, "drive": "PROVISIONAL_Ghost_Dog_1999_Bathroom.webp"},
-  {"name": "A Woman Under the Influence", "year": "1974", "id": "0072417", "note": "", "r": 1.8479307025986524, "drive": "15_A_Woman_Under_the_Influence_Bathroom.webp"},
-  {"name": "Mikey and Nicky", "year": "1976", "id": "0074901", "note": "", "r": 1.8426103646833014, "drive": "13_Mikey_and_Nicky_Shaving.webp"},
-  {"name": "Donnie Darko", "year": "2001", "id": "0246578", "note": "", "r": 2.3529411764705883, "drive": "18_Donnie_Darko_2001_Bathroom_Mirror.webp"},
-  {"name": "Faces", "year": "1968", "id": "0062952", "note": "", "r": 1.7736842105263158, "drive": "PROVISIONAL_Faces_Bathroom_Doorway.webp"},
-  {"name": "Big Trouble in Little China", "year": "1986", "id": "0090728", "note": "", "r": 1.78173719376392, "drive": "PROVISIONAL_Big_Trouble_1986_Corporate_Restroom.png"},
-  {"name": "Pay Day", "year": "1922", "id": "0013486", "note": "", "r": 1.2911903160726295, "drive": "07_Pay_Day_1922_Production_Still.webp"},
-  {"name": "Gummo", "year": "1997", "id": "0119237", "note": "", "r": 1.7777777777777777, "drive": "03_Gummo_1997_Production_Still.jpeg"},
-  {"name": "Twin Peaks", "year": "1990", "id": "0098936", "note": "", "r": 1.3333333333333333, "drive": "17_Twin_Peaks_Cracked_Mirror.jpeg"},
-  {"name": "Gloria", "year": "1980", "id": "0080798", "note": "", "r": 1.4797687861271676, "drive": "16_Gloria_1980_Production_Still.webp"},
-  {"name": "Husbands", "year": "1970", "id": "0065867", "note": "", "r": 1.8532818532818534, "drive": "14_Husbands_Bathroom.webp"},
-  {"name": "The Killing of a Chinese Bookie", "year": "1976", "id": "0074749", "note": "", "r": 1.833810888252149, "drive": "12_Chinese_Bookie_1976_Shower.png"},
-  {"name": "Breaking Bad", "year": "2008", "id": "0903747", "note": "", "r": 1.7777777777777777, "drive": "11_Breaking_Bad_Walt_Shaving.webp"},
-  {"name": "The X-Files", "year": "1993", "id": "0106179", "note": "Hollywood A.D.", "r": 1.777150916784203, "drive": "10_X_Files_Hollywood_AD_Split_Screen.jpeg"},
-  {"name": "One Week", "year": "1920", "id": "0011541", "note": "", "r": 1.3333333333333333, "drive": "08_One_Week_1920_Bathtub_Improved.webp"},
-  {"name": "A Nightmare on Elm Street", "year": "1984", "id": "0087800", "note": "", "r": 1.7647058823529411, "drive": "06_Nightmare_on_Elm_Street_1984.webp"},
-  {"name": "Psycho", "year": "1960", "id": "0054215", "note": "", "r": 1.8461538461538463, "drive": "05_Psycho_1960_Shower.webp"},
-  {"name": "The Big Lebowski", "year": "1998", "id": "0118715", "note": "", "r": 1.8479307025986524, "drive": "04_The_Big_Lebowski_1998.png"},
-  {"name": "Mandy", "year": "2018", "id": "6998518", "note": "", "r": 2.39625, "drive": "02_Mandy_2018_Standing.webp"},
-  {"name": "The Assassination of Jesse James by the Coward Robert Ford", "year": "2007", "id": "0443680", "note": "", "r": 2.4, "drive": "01_Jesse_James_2007_Indoor_Bath.webp"}
+  {"name": "The Shining", "year": "1980", "id": "0081505", "note": "Jack", "r": 1.7756729810568295, "drive": "1Z5dFZp4tKYTZgguWgBuXR3GbTYXjf-q0"},
+  {"name": "The Shining", "year": "1980", "id": "0081505", "note": "The red bathroom", "r": 1.7756729810568295, "drive": "1OB3LquhRtzY8nxkeSU076jqn9HgmPOhS"},
+  {"name": "Minnie and Moskowitz", "year": "1971", "id": "0067433", "note": "", "r": 1.8479307025986524, "drive": "1Lt-XO1NEX5-RYLxrov8IBzW8ctqCoCP9"},
+  {"name": "Opening Night", "year": "1977", "id": "0079672", "note": "", "r": 1.814498933901919, "drive": "1EQgbGHulSvuI8UVYPJGtubXBXP6K8oll"},
+  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Print", "r": 1.7777777777777777, "drive": "1lnDYLySUsrP8qKMzBm0jLElCAWh1SmPY"},
+  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "With text", "r": 1.7777777777777777, "drive": "15LkYYX6Wojq1dykjpK77Zkm7HjFPiyrI"},
+  {"name": "Mean Girls", "year": "2004", "id": "0377092", "note": "", "r": 1.7777777777777777, "drive": "1je8npp1umo-Iv_Vf9Z9HTul4K_VKk2Cz"},
+  {"name": "The Edge of Seventeen", "year": "2016", "id": "1878870", "note": "", "r": 1.871345029239766, "drive": "1SyBgDHp5roZlSRPLoDuffoHoMO79bg6M"},
+  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Behind the scenes", "r": 0.66625, "drive": "1P1opkq3O4dBmGQcVwzqzH2Yc5UrTUu4o"},
+  {"name": "True Detective", "year": "2014", "id": "2356777", "note": "Season 1", "r": 1.7777777777777777, "drive": "1AAc7y16E9wTmgE8mJsD_wr113yQ7UDjK"},
+  {"name": "The Walking Dead", "year": "2010", "id": "1520211", "note": "", "r": 1.3534591194968553, "drive": "176jOk_SP_rFm4nMUj7UTVJBKroXtBZbV"},
+  {"name": "Punch-Drunk Love", "year": "2002", "id": "0272338", "note": "", "r": 2.397003745318352, "drive": "1RrOssoIEeOlrJn-PmSpCusmzP-gBLZyO"},
+  {"name": "Gremlins 2: The New Batch", "year": "1990", "id": "0099700", "note": "", "r": 1.7761332099907492, "drive": "1lKrHnfR5y6WtTge2Mazz0POiKnqzjSbv"},
+  {"name": "American Beauty", "year": "1999", "id": "0169547", "note": "", "r": 1.5347721822541966, "drive": "1GMpWmemoWRCmCqTycVgFBcQgdNsuvwNw"},
+  {"name": "Carrie", "year": "1976", "id": "0074285", "note": "", "r": 1.4017094017094016, "drive": "1JJWW79Edb4MgCdPnCPWVD9i0wzPOsJIN"},
+  {"name": "The Color of Pomegranates", "year": "1969", "id": "0063555", "note": "", "r": 1.370112945264987, "drive": "13QBwNj7nZh6w1MRDDKJ3EVuBl0x8emDN"},
+  {"name": "Sorry to Bother You", "year": "2018", "id": "5688932", "note": "", "r": 1.7772511848341233, "drive": "1HtTRqLoHm8HNjtptX_N4AUQx0VKjdEDJ"},
+  {"name": "Candyman", "year": "1992", "id": "0103919", "note": "", "r": 1.839080459770115, "drive": "1HwJmi6HdLunm6xGKBgi9gAy-CtRPORrL"},
+  {"name": "The Sopranos", "year": "1999", "id": "0141842", "note": "No Show", "r": 1.7526041666666667, "drive": "1Gkb0gWzHRcTcfnVC2QfcEP1BLJVW1RNN"},
+  {"name": "Shadows", "year": "1959", "id": "0053270", "note": "", "r": 1.3291828793774318, "drive": "1fvbRSjf4T4pnnp1Sv6wlWhuvVU1uZBez"},
+  {"name": "Ghost Dog: The Way of the Samurai", "year": "1999", "id": "0165798", "note": "", "r": 1.7810760667903525, "drive": "1UrCanY1JnWixHosM62jPnV4ChcIwUprq"},
+  {"name": "A Woman Under the Influence", "year": "1974", "id": "0072417", "note": "", "r": 1.8479307025986524, "drive": "1UXjmRc2BM20lnKV4OH0V9uoqkZoPiDhA"},
+  {"name": "Mikey and Nicky", "year": "1976", "id": "0074901", "note": "", "r": 1.8426103646833014, "drive": "1-Pe8givYZUAOO4BMIjAy4CrJ8NxAsKDz"},
+  {"name": "Donnie Darko", "year": "2001", "id": "0246578", "note": "", "r": 2.3529411764705883, "drive": "1SgHwUov2fIx9xIl0dr1QgGbMDbf5obBq"},
+  {"name": "Faces", "year": "1968", "id": "0062952", "note": "", "r": 1.7736842105263158, "drive": "1T_UpPwyIldsyagFkgPw1Oe-zfQ0-KRx4"},
+  {"name": "Big Trouble in Little China", "year": "1986", "id": "0090728", "note": "", "r": 1.78173719376392, "drive": "16_s56Tm4RTpsA6efO3dZwsm1WTGHT2di"},
+  {"name": "Pay Day", "year": "1922", "id": "0013486", "note": "", "r": 1.2911903160726295, "drive": "1mL1qYmSODSdQ3zzJNtmf_1voLJYWcLWh"},
+  {"name": "Gummo", "year": "1997", "id": "0119237", "note": "", "r": 1.7777777777777777, "drive": "11Du8vsbo86CvlZxoiycsbGmNvw_Z8yqU"},
+  {"name": "Twin Peaks", "year": "1990", "id": "0098936", "note": "", "r": 1.3333333333333333, "drive": "1Lwktn_LBfShLhiHc9rcEd1lp97iPrBpu"},
+  {"name": "Gloria", "year": "1980", "id": "0080798", "note": "", "r": 1.4797687861271676, "drive": "1bqlYGsKGvGO3RHHoDzgtMEl9NNI_YoRB"},
+  {"name": "Husbands", "year": "1970", "id": "0065867", "note": "", "r": 1.8532818532818534, "drive": "1uatF-d2lWwJhxeHRFqEquqI4SdK_qQDn"},
+  {"name": "The Killing of a Chinese Bookie", "year": "1976", "id": "0074749", "note": "", "r": 1.833810888252149, "drive": "1Ttn-BivYfObI0ctw6Hpl2NNKiWf2yjKj"},
+  {"name": "Breaking Bad", "year": "2008", "id": "0903747", "note": "", "r": 1.7777777777777777, "drive": "1OGSgX4F4m_vJYUKdLQ3hZKdLaP27-ZCf"},
+  {"name": "The X-Files", "year": "1993", "id": "0106179", "note": "Hollywood A.D.", "r": 1.777150916784203, "drive": "1_nAzyne9eTOqXx1YE7zWDoPrnAN6S6mB"},
+  {"name": "One Week", "year": "1920", "id": "0011541", "note": "", "r": 1.3333333333333333, "drive": "1MM032PbyDXuGJE2JHqdRbIdHQroJ-jqR"},
+  {"name": "A Nightmare on Elm Street", "year": "1984", "id": "0087800", "note": "", "r": 1.7647058823529411, "drive": "1hvvnyJoJz0dbfjz7-wgE6UEfG3HTN7am"},
+  {"name": "Psycho", "year": "1960", "id": "0054215", "note": "", "r": 1.8461538461538463, "drive": "1DCHOvbHWRnFwJKF2asCSMadbDdwR4vw_"},
+  {"name": "The Big Lebowski", "year": "1998", "id": "0118715", "note": "", "r": 1.8479307025986524, "drive": "1L0ddROgujx04DaolMNYGE--nrMZASzwp"},
+  {"name": "Mandy", "year": "2018", "id": "6998518", "note": "", "r": 2.39625, "drive": "10v4hgXE7T-2Lfd4owTbgsV38DZyHd6bW"},
+  {"name": "The Assassination of Jesse James by the Coward Robert Ford", "year": "2007", "id": "0443680", "note": "", "r": 2.4, "drive": "1dDbbBXPP1z4_ljZJxCBpV6BmTw12sNmT"}
 ]
-const catalog = films.slice()
-function loadStill(img, f) { img.src = f.local }
-function choose(input) {
-  const selected = new Map(Array.from(input.files, file => [file.name,file]))
-  const matches = catalog.filter(f => selected.has(f.drive))
-  if (!matches.length) { input.value=''; alert('Select the bathroom cinema gallery folder.'); return }
-  for (const f of films) if (f.local) URL.revokeObjectURL(f.local)
-  films.length=0
-  for (const f of matches) {
-    f.local=URL.createObjectURL(selected.get(f.drive))
-    films.push(f)
+function loadStill(img, f, size) {
+  const id = encodeURIComponent(f.drive)
+  img.referrerPolicy = 'no-referrer'
+  img.onerror = () => {
+    img.onerror = null
+    img.src = 'https://lh3.googleusercontent.com/d/' + id + '=w' + size
   }
-  shuffle()
-  get('choose').hidden=true
-  get('shuffle').hidden=false
+  img.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + size
 }
 const main=document.querySelector('main'),d=document.querySelector('dialog'),get=id=>document.getElementById(id)
 let pos=0,order=[],seed
@@ -113,5 +106,5 @@ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pan(e.key==='A
 function show(i){pos=(i+order.length)%order.length;let f=order[pos];get('still').alt=f.name;loadStill(get('still'),f,1920);get('title').textContent=f.name;get('year').textContent=f.year+(f.note?' · '+f.note:'');get('count').textContent=(pos+1)+' / '+order.length;d.querySelector('a').href='https://www.imdb.com/title/tt'+f.id+'/';if(!d.open)d.showModal()}
 d.onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)}
 d.onclick=e=>{if(e.target===d||e.target===get('still'))d.close()}
-onresize=()=>{if(!order.length)return;let ratio=main.scrollLeft/Math.max(1,main.scrollWidth-main.clientWidth);layout();main.scrollLeft=ratio*(main.scrollWidth-main.clientWidth)};
+onresize=()=>{let ratio=main.scrollLeft/Math.max(1,main.scrollWidth-main.clientWidth);layout();main.scrollLeft=ratio*(main.scrollWidth-main.clientWidth)};shuffle()
 </script></html>
