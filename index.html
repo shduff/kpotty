@@ -1,12 +1,10 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bathroom Cinema · For Kris</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bathroom Cinema</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#293c42;background:#f6f2eb;font:16px Georgia,serif}
 section{background:linear-gradient(105deg,#b6cbd1,#d3e2e3 58%,#bfd2d7);padding:0 4vw 4vw}
 .mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(18px,2.4vw,38px) 0}
 h1{margin:0;font:normal clamp(22px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.035em}
-h1 em{font-size:.54em;letter-spacing:0;margin-left:.6em}
-.mast button{font:italic clamp(15px,1.5vw,21px) Georgia,serif;padding:12px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
-@media(max-width:530px){h1 em{display:block;margin:5px 0 0;font-size:14px}}
+.mast button{font:normal clamp(15px,1.5vw,21px) Georgia,serif;padding:12px 0;text-decoration:none}
 main{grid-template-columns:minmax(0,1fr);display:grid;gap:var(--g)}.row{display:flex;gap:var(--g)}.pair{min-width:0;display:flex;flex-direction:column;gap:var(--g)}
 button{cursor:pointer;border:0;background:none;color:inherit;padding:0;font:inherit}main button{display:block;min-width:0;background:#242322;outline:clamp(2px,.25vw,4px) solid #292825;box-shadow:0 2px 0 2px #37414532}
 main button:focus-visible{outline-offset:4px}
@@ -18,7 +16,7 @@ dialog{background:transparent;border:0;padding:0;color:white;width:96vw;max-widt
 
 body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 section{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
-.mast{padding:clamp(6px,2vh,25px) 4vw}
+.mast{padding:clamp(20px,4vh,38px) 4vw clamp(8px,1.2vh,13px)}
 main{display:flex;flex:1;min-height:0;align-items:center;overflow-x:auto;overflow-y:hidden;padding:0 4vw;scroll-padding:4vw;scrollbar-width:thin;scrollbar-color:#52696e66 transparent;overscroll-behavior-x:contain}
 .row{flex:none;flex-direction:column}
 main button{color:white;flex:none;width:100%}
@@ -34,12 +32,12 @@ main::-webkit-scrollbar{display:none}
    and off-white vertical wainscot. These stay in place as the gallery loops. */
 body{background:#d5cec3;color:#2d393a}
 section{position:relative;isolation:isolate;overflow:hidden;
-  background:radial-gradient(ellipse at 29% 41%,#eee7cf36 0%,transparent 60%),
-  radial-gradient(ellipse at 92% 12%,#4e60654a 0%,transparent 48%),
-  linear-gradient(105deg,#a1aeaf 0%,#b2bebc 38%,#9bafb3 73%,#899ca0 100%);
-  box-shadow:inset 0 5px 28px #48565718}
+  background:radial-gradient(ellipse at 28% 37%,#f2f9ff38 0%,transparent 65%),
+  radial-gradient(ellipse at 96% 9%,#7192ad1a 0%,transparent 53%),
+  linear-gradient(105deg,#b7d9ef 0%,#c3e1f3 42%,#b4d5ec 77%,#adcee6 100%);
+  box-shadow:inset 0 5px 28px #41627b0d}
 section::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,#303d4230 0%,transparent 14%,transparent 87%,#e4e0cd1a 100%);}
+  background:linear-gradient(180deg,#537d9912 0%,transparent 14%,transparent 87%,#f4fcff14 100%);}
 .mast{position:relative;z-index:2;text-shadow:0 1px #ffffff30}
 main{position:relative;z-index:1}
 main button{outline:none;background:#292927;border-radius:0;
@@ -49,37 +47,41 @@ main button{outline:none;background:#292927;border-radius:0;
   border-left:1px solid #34343194;border-right:1px solid #34343194}
 main button img{object-fit:contain}
 main button:focus-visible{outline:3px solid #854d2b;outline-offset:4px}
-.shower-rod{position:absolute;z-index:0;top:-26px;right:-66px;width:250px;height:82px;
-  transform:rotate(-22deg);border-radius:50%;border:6px solid #a5a29a;
-  border-color:#b1ada4 #8d8b83 #97988f #a8a69e;
-  box-shadow:inset 0 1px 2px #e5ded2,0 1px 2px #4b585642;
-  opacity:.65;pointer-events:none}
-.shower-rod::after{content:"";position:absolute;right:70px;top:-68px;width:3px;height:74px;
-  transform:rotate(22deg);background:linear-gradient(90deg,#787d78,#d1cfc4,#969b95)}
+.shower-fixture{position:absolute;z-index:0;top:0;right:0;width:clamp(190px,29vw,390px);height:clamp(110px,16vh,155px);pointer-events:none}
+.shower-rod{position:absolute;right:-18%;top:clamp(22px,4vh,40px);width:100%;height:clamp(66px,10vh,96px);
+  transform:rotate(-18deg);border-radius:50%;border:6px solid #aaaead;
+  border-color:#d7dbd8 #858c8c #8c9595 #b5baba;
+  box-shadow:inset 0 1px 2px #f2f4f1,0 2px 3px #46627a36;opacity:.86}
+.shower-support{position:absolute;right:25%;top:0;height:calc(clamp(22px,4vh,40px) + clamp(66px,10vh,96px) - 5px);
+  width:5px;background:linear-gradient(90deg,#747d80 0%,#e1e5e1 38%,#b8bcbb 66%,#737c7d 100%);
+  border-radius:0 0 2px 2px;box-shadow:1px 1px 2px #3d5b7130;opacity:.9}
+.shower-support::after{content:"";position:absolute;bottom:-2px;left:-2px;width:9px;height:7px;border-radius:50%;background:linear-gradient(#e2e4df,#81898b)}
+.wall-nav{display:flex;justify-content:space-between;align-items:center;flex:none;height:clamp(32px,5vh,46px);padding:0 3.8vw;position:relative;z-index:2}
+.wall-nav button{width:52px;height:100%;display:grid;place-items:center;color:#4b718a}
+.wall-nav button::before{content:"";display:block;width:24px;height:19px;background:currentColor;clip-path:polygon(0 50%,100% 0,100% 100%);opacity:.84}
+.wall-nav button:last-child::before{transform:rotate(180deg)}
+.wall-nav button:hover{color:#254b65}
 footer.wainscot{position:relative;display:block;margin:0;height:clamp(72px,13vh,136px);
-  background:repeating-linear-gradient(90deg,#d7d3cd 0,#d7d3cd 44px,#bab7b0 45px,#e6e1d8 47px,#d7d3cd 49px);
-  border:0;box-shadow:none;color:#4e5552}
-.ledge{height:clamp(31px,5.2vh,57px);width:100%;display:flex;align-items:center;justify-content:space-between;
-  position:relative;z-index:3;padding:0 4vw;background:linear-gradient(#f1e9d8 0 5%,#e9e0d2 9%,#ddd5c9 92%,#cbc2b5 100%);
-  border-top:3px solid #f4ebd5;box-shadow:0 3px 3px #554b4152}
-footer button{font:24px Georgia;width:46px;height:100%;color:#4a504e}
-.wall-pin{position:absolute;z-index:1;right:13.5%;top:45%;width:17px;height:19px;border-radius:50%;
-  background:radial-gradient(ellipse at 45% 45%,#a65b45 0 17%,#60544c 20% 26%,#e0bd42 28% 63%,#f5d974 65% 81%,#bba15b 88%);
-  box-shadow:1px 2px 2px #62534155;transform:rotate(-17deg);pointer-events:none}
-.towel-bar{position:absolute;z-index:2;left:5.5%;top:calc(clamp(31px,5.2vh,57px) - 10px);
-  width:clamp(84px,13vw,180px);height:14px;background:linear-gradient(#858781,#e0e1dc 19%,#a1a29a 45%,#646965 80%,#9da19a);border-radius:7px;box-shadow:0 2px 2px #54544c37;pointer-events:none}
-.towel-bar::before,.towel-bar::after{content:"";position:absolute;top:-5px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 33% 28%,#e6e4da,#abadab 28%,#747a75 70%,#aeb0a9 81%,#b8b6ae 85%);z-index:-1}
+  background:repeating-linear-gradient(90deg,#e2e1dc 0,#e2e1dc 44px,#c9c7c0 45px,#f0efe8 47px,#e2e1dc 49px);
+  border:0;box-shadow:none;color:#4e5552;overflow:hidden}
+.ledge{height:clamp(31px,5.2vh,57px);width:100%;position:relative;z-index:1;
+  background:linear-gradient(#fffdf5 0 7%,#f5f2ea 10%,#eeece4 90%,#d5d2c9 100%);
+  border-top:3px solid #fffffa;box-shadow:0 3px 3px #554b412a}
+.towel-bar{position:absolute;z-index:3;left:-34px;top:clamp(7px,1.6vh,19px);
+  width:clamp(200px,24vw,320px);height:13px;background:linear-gradient(#838987,#ecede9 19%,#b9bdbc 45%,#757d7e 80%,#a4adac);
+  border-radius:7px;box-shadow:0 2px 3px #54544c37;pointer-events:none}
+.towel-bar::before,.towel-bar::after{content:"";position:absolute;top:-6px;width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 33% 28%,#f2f2eb,#c3c6c4 29%,#828b8b 70%,#b1b5b2 81%,#c3c7c4 85%);z-index:-1}
 .towel-bar::before{left:-5px}.towel-bar::after{right:-5px}
-.towel{position:absolute;left:7px;top:3px;width:64%;height:clamp(70px,11vh,140px);
-  border-radius:9px 5px 0 0;transform:rotate(-1deg);background:repeating-linear-gradient(95deg,#bd5d30 0,#c86a37 13px,#b4582e 15px,#d17c42 36px);box-shadow:2px 0 4px #543f3440}
-.ledge button{position:relative;z-index:4}
-footer.wainscot{overflow:hidden}
-@media(max-height:460px){footer.wainscot{height:54px}.ledge{height:28px}.towel-bar{top:20px}.wall-pin{width:12px;height:14px}footer button{font-size:20px}}
-@media(max-width:530px){.shower-rod{right:-90px;width:210px;height:69px;top:-21px;opacity:.44}.wall-pin{right:20%}.mast{gap:20px}}
+.towel{position:absolute;top:3px;width:43%;height:clamp(90px,15vh,170px);
+  border-radius:9px 6px 0 0;box-shadow:2px 0 4px #543f3436;transform-origin:top center}
+.towel.orange{left:12%;transform:rotate(-1deg);background:repeating-linear-gradient(95deg,#c76835 0,#d47741 13px,#bc5f2e 15px,#d9814d 36px)}
+.towel.pink{left:56%;transform:rotate(1deg);background:repeating-linear-gradient(94deg,#c76c86 0,#d77b98 13px,#bb607b 15px,#dc8ba6 36px)}
+@media(max-height:460px){.mast{padding-top:8px;padding-bottom:2px}footer.wainscot{height:54px}.ledge{height:28px}.towel-bar{top:6px}.wall-nav{height:26px}.shower-fixture{transform:scale(.75);transform-origin:top right}}
+@media(max-width:530px){.mast{gap:20px}.shower-fixture{right:-38px;width:200px;opacity:.73}.towel-bar{left:-30px}.wall-nav{padding:0 3vw}.wall-nav button::before{width:20px;height:17px}}
 
 </style>
-<section><div class="shower-rod" aria-hidden="true"></div><div class="mast"><h1>Bathroom Cinema <em>For Kris</em></h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
-<footer class="wainscot"><div class="ledge"><button aria-label="Scroll left" onclick="pan(-1)">←</button><span class="wall-pin" aria-hidden="true"></span><button aria-label="Scroll right" onclick="pan(1)">→</button></div><div class="towel-bar" aria-hidden="true"><span class="towel"></span></div></footer>
+<section><div class="shower-fixture" aria-hidden="true"><div class="shower-rod"></div><div class="shower-support"></div></div><div class="mast"><h1>Bathroom Cinema</h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main><div class="wall-nav" aria-label="Gallery scrolling"><button aria-label="Scroll left" onclick="pan(-1)"></button><button aria-label="Scroll right" onclick="pan(1)"></button></div></section>
+<footer class="wainscot"><div class="ledge" aria-hidden="true"></div><div class="towel-bar" aria-hidden="true"><span class="towel orange"></span><span class="towel pink"></span></div></footer>
 <dialog aria-labelledby=title><header><span id=count></span><button aria-label=Close onclick="this.closest('dialog').close()">×</button></header><img id=still alt=""><nav><button aria-label=Previous onclick="show(pos-1)">←</button><div aria-live=polite><span id=title></span><small><span id=year></span> · <a target=_blank rel=noopener>IMDb ↗</a></small></div><button aria-label=Next onclick="show(pos+1)">→</button></nav></dialog>
 <script>
 // Each still uses a Drive file ID and its original width-to-height ratio.
