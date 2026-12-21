@@ -242,7 +242,7 @@ let pos=0,order=[],variantOrders=[],activeVariant=0,seed=Math.random(),span=0,or
 function shuffle(){seed=Math.random();activeVariant=0;layout()}
 // Split every intersected opening around the new print. Overlapping
 // openings let a later print bridge the edges of several earlier ones.
-function pack(pool,H,g,random){
+function arrange(pool,H,g,random){
   const placed=[]
   let free=[{x:0,y:0,r:pool.reduce((sum,p)=>sum+p.w+2*g,H),b:H+g}]
   for(const p of pool){
@@ -251,10 +251,10 @@ function pack(pool,H,g,random){
     for(const rect of free){
       if(rect.r-rect.x<w || rect.b-rect.y<h)continue
       const slack=rect.b-rect.y-h
-      const cost=rect.x+Math.min(slack,H*.35)*.23+random()*H*.14
+      const cost=rect.x+Math.min(slack,H*.35)*.23+random()*H*.025
       if(cost<score){best=rect;score=cost}
     }
-    const x=best.x+random()*Math.min(g*.65,best.r-best.x-w)
+    const x=best.x+random()*Math.min(g*.28,best.r-best.x-w)
     const space=best.b-best.y-h
     const inset=random()*Math.min(space*.5,H*.065)
     const y=best.y+(random()<.5?inset:space-inset)
@@ -270,7 +270,45 @@ function pack(pool,H,g,random){
     free=next.filter((a,i)=>!next.some((q,j)=>i!==j&&q.x<=a.x&&q.y<=a.y&&q.r>=a.r&&q.b>=a.b&&
       (j<i||q.x<a.x||q.y<a.y||q.r>a.r||q.b>a.b)))
   }
-  return placed.sort((a,b)=>a.x+a.w/2-b.x-b.w/2)
+  return placed
+}
+
+// Try different hanging orders, then slide prints into nearby gaps.
+// Keep the print sizes, the clearance around each one and the irregular edges.
+function pack(pool,H,g,random){
+  let best,lowest=Infinity
+  for(let trial=0;trial<12;trial++){
+    const queue=pool.map(p=>({p,key:random()+trial%3*p.w*p.h/(H*H)}))
+      .sort((a,b)=>b.key-a.key).map(item=>item.p)
+    const prints=arrange(queue,H,g,random)
+    for(let pass=0;pass<4;pass++){
+      prints.sort((a,b)=>Math.abs(a.y+a.h/2-H/2)-Math.abs(b.y+b.h/2-H/2))
+      for(const a of prints){
+        let top=0,bottom=H-a.h
+        for(const b of prints){
+          if(a===b||a.x+a.w+g<=b.x+.001||b.x+b.w+g<=a.x+.001)continue
+          if(b.y<a.y)top=Math.max(top,b.y+b.h+g)
+          else bottom=Math.min(bottom,b.y-a.h-g)
+        }
+        a.y=Math.max(top,Math.min(bottom,(H-a.h)/2))
+      }
+      prints.sort((a,b)=>a.x-b.x)
+      for(const a of prints){
+        let left=0
+        for(const b of prints){
+          if(b.x>=a.x)break
+          if(a.y+a.h+g>b.y+.001&&b.y+b.h+g>a.y+.001)
+            left=Math.max(left,b.x+b.w+g)
+        }
+        a.x=left
+      }
+    }
+    const length=Math.max(...prints.map(p=>p.x+p.w))
+    const distance=prints.reduce((sum,p)=>sum+Math.abs(p.y+p.h/2-H/2)*p.w*p.h,0)
+    const score=length+distance/(H*H)
+    if(score<lowest){lowest=score;best=prints}
+  }
+  return best.sort((a,b)=>a.x+a.w/2-b.x-b.w/2)
 }
 function layout(progress=0){
   const H=Math.max(60,Math.min(main.clientHeight-32,main.clientWidth*1.65))
