@@ -25,6 +25,10 @@ main button{color:white;flex:none;width:100%}
 footer{flex:none;height:clamp(34px,7vh,68px);margin-bottom:2vh}
 footer button{font:26px Georgia;width:48px;height:100%}
 @media(max-height:460px){.mast{padding-block:0}footer{margin:0}h1 em{display:inline;margin-left:6px}}
+main{padding:0;gap:0;scrollbar-width:none;overflow-anchor:none}
+main::-webkit-scrollbar{display:none}
+.strip{display:flex;flex:none;align-items:center;gap:var(--g);padding-right:var(--g)}
+.row{align-items:center}
 </style>
 <section><div class="mast"><h1>Bathroom Cinema <em>For Kris</em></h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
 <footer><button aria-label="Scroll left" onclick="pan(-1)">←</button><i></i><i></i><i></i><i></i><button aria-label="Scroll right" onclick="pan(1)">→</button></footer>
@@ -36,11 +40,9 @@ const films = [
   {"name": "The Shining", "year": "1980", "id": "0081505", "note": "The red bathroom", "r": 1.7756729810568295, "drive": "1OB3LquhRtzY8nxkeSU076jqn9HgmPOhS"},
   {"name": "Minnie and Moskowitz", "year": "1971", "id": "0067433", "note": "", "r": 1.8479307025986524, "drive": "1Lt-XO1NEX5-RYLxrov8IBzW8ctqCoCP9"},
   {"name": "Opening Night", "year": "1977", "id": "0079672", "note": "", "r": 1.814498933901919, "drive": "1EQgbGHulSvuI8UVYPJGtubXBXP6K8oll"},
-  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Print", "r": 1.7777777777777777, "drive": "1lnDYLySUsrP8qKMzBm0jLElCAWh1SmPY"},
-  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "With text", "r": 1.7777777777777777, "drive": "15LkYYX6Wojq1dykjpK77Zkm7HjFPiyrI"},
+  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "", "r": 1.7777777777777777, "drive": "1lnDYLySUsrP8qKMzBm0jLElCAWh1SmPY"},
   {"name": "Mean Girls", "year": "2004", "id": "0377092", "note": "", "r": 1.7777777777777777, "drive": "1je8npp1umo-Iv_Vf9Z9HTul4K_VKk2Cz"},
   {"name": "The Edge of Seventeen", "year": "2016", "id": "1878870", "note": "", "r": 1.871345029239766, "drive": "1SyBgDHp5roZlSRPLoDuffoHoMO79bg6M"},
-  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Behind the scenes", "r": 0.66625, "drive": "1P1opkq3O4dBmGQcVwzqzH2Yc5UrTUu4o"},
   {"name": "True Detective", "year": "2014", "id": "2356777", "note": "Season 1", "r": 1.7777777777777777, "drive": "1AAc7y16E9wTmgE8mJsD_wr113yQ7UDjK"},
   {"name": "The Walking Dead", "year": "2010", "id": "1520211", "note": "", "r": 1.3534591194968553, "drive": "176jOk_SP_rFm4nMUj7UTVJBKroXtBZbV"},
   {"name": "Punch-Drunk Love", "year": "2002", "id": "0272338", "note": "", "r": 2.397003745318352, "drive": "1RrOssoIEeOlrJn-PmSpCusmzP-gBLZyO"},
@@ -84,20 +86,76 @@ function loadStill(img, f, size) {
 }
 const main=document.querySelector('main'),d=document.querySelector('dialog'),get=id=>document.getElementById(id)
 let pos=0,order=[],seed
-function shuffle(){for(let j=films.length-1;j;j--){let k=Math.floor(Math.random()*(j+1));[films[j],films[k]]=[films[k],films[j]]}seed=Math.random();layout();main.scrollLeft=0}
-function layout(){
-let H=Math.max(60,Math.min(main.clientHeight-32,main.clientWidth*1.6)),g=Math.max(10,Math.min(22,H*.029))
-main.style.setProperty('--g',g+'px');main.replaceChildren();order=[]
-function frame(f,h){let b=document.createElement('button'),im=new Image(),idx=order.push(f)-1;im.loading='lazy';loadStill(im,f,800);im.alt=f.name+' ('+f.year+') '+f.note;b.append(im);b.style.height=h+'px';b.onclick=()=>show(idx);return b}
-for(let j=0;j<films.length;){
-let row=document.createElement('div');row.className='row';main.append(row)
-let left=films.length-j,n=H<360?2:H<510?3:3+Math.floor((seed+j*.618)%1*2)
-if(left<=n+1)n=left
-let items=films.slice(j,j+n);j+=n
-let w=(H-g*(n-1))/items.reduce((a,f)=>a+1/f.r,0)
-row.style.width=w+'px'
-for(let f of items)row.append(frame(f,w/f.r))
-}}
+function shuffle(){for(let j=films.length-1;j;j--){let k=Math.floor(Math.random()*(j+1));[films[j],films[k]]=[films[k],films[j]]}seed=Math.random();layout()}
+let span=0, origin=0
+function layout(progress=0){
+  const H=Math.max(60,Math.min(main.clientHeight-32,main.clientWidth*1.6))
+  const g=Math.round(Math.max(10,Math.min(22,H*.029)))
+  let state=Math.floor(seed*4294967296)
+  function random(){
+    state=(Math.imul(state,1664525)+1013904223)>>>0
+    return state/4294967296
+  }
+  main.style.setProperty('--g',g+'px')
+  order=films.slice()
+  const strip=document.createElement('div')
+  strip.className='strip'
+  span=0
+  for(let j=0;j<order.length;){
+    const row=document.createElement('div')
+    row.className='row'
+    const left=order.length-j
+    let n=H<360?2:H<510?3:3+Math.floor(random()*2)
+    if(left<=n+1)n=left
+    const items=order.slice(j,j+n)
+    // Vary both ends of each stack and let smaller frames sit off center.
+    const top=random()*.13*H, bottom=random()*.13*H
+    const widths=items.map(()=>.85+random()*.15)
+    const base=(H-top-bottom-g*(n-1))/items.reduce((sum,f,k)=>sum+widths[k]/f.r,0)
+    const w=Math.ceil(base*Math.max(...widths))
+    span+=w+g
+    row.style.width=w+'px'
+    row.style.transform='translateY('+((top-bottom)/2)+'px)'
+    items.forEach((f,k)=>{
+      const b=document.createElement('button'),im=new Image()
+      const width=base*widths[k]
+      b.dataset.index=j+k
+      b.style.width=width+'px'
+      b.style.height=width/f.r+'px'
+      b.style.transform='translateX('+((random()-.5)*(w-width))+'px)'
+      im.loading='lazy'
+      im.alt=f.name+' ('+f.year+') '+f.note
+      im.dataset.drive=f.drive
+      b.append(im)
+      row.append(b)
+    })
+    strip.append(row)
+    j+=n
+  }
+  // Identical neighboring strips keep native touch scrolling seamless.
+  const side=Math.max(2,Math.ceil(main.clientWidth/span)+1)
+  origin=span*side
+  const copies=[]
+  for(let i=-side;i<=side;i++){
+    const copy=i===0?strip:strip.cloneNode(true)
+    if(i!==0){
+      copy.setAttribute('aria-hidden','true')
+      for(const b of copy.querySelectorAll('button'))b.tabIndex=-1
+    }
+    for(const im of copy.querySelectorAll('img'))loadStill(im,im.dataset,800)
+    copies.push(copy)
+  }
+  main.replaceChildren(...copies)
+  main.scrollLeft=origin+progress*span
+}
+main.onclick=e=>{
+  const b=e.target.closest('button')
+  if(b)show(Number(b.dataset.index))
+}
+main.onscroll=()=>{
+  const x=main.scrollLeft-origin
+  if(span && Math.abs(x)>span*1.25)main.scrollLeft=origin+x%span
+}
 function pan(dir){main.scrollBy({left:dir*main.clientWidth*.78,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 main.onwheel=e=>{if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
 e.preventDefault();main.scrollLeft+=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?main.clientWidth:1)}
@@ -106,5 +164,5 @@ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pan(e.key==='A
 function show(i){pos=(i+order.length)%order.length;let f=order[pos];get('still').alt=f.name;loadStill(get('still'),f,1920);get('title').textContent=f.name;get('year').textContent=f.year+(f.note?' · '+f.note:'');get('count').textContent=(pos+1)+' / '+order.length;d.querySelector('a').href='https://www.imdb.com/title/tt'+f.id+'/';if(!d.open)d.showModal()}
 d.onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)}
 d.onclick=e=>{if(e.target===d||e.target===get('still'))d.close()}
-onresize=()=>{let ratio=main.scrollLeft/Math.max(1,main.scrollWidth-main.clientWidth);layout();main.scrollLeft=ratio*(main.scrollWidth-main.clientWidth)};shuffle()
+onresize=()=>layout(span?(main.scrollLeft-origin)%span/span:0);shuffle()
 </script></html>
