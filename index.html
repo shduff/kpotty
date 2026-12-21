@@ -110,6 +110,25 @@ footer.wainscot{overflow:visible;pointer-events:none}
   .towel-bar{left:-18px;width:clamp(165px,48vw,240px)}
 }
 @media(max-height:460px){.wall-nav button::before{height:23px;bottom:2px}}
+
+/* The rail is viewed nearly edge-on. Its vertical ceiling hanger crosses the
+   back rim and terminates exactly at the nearer rim of the horizontal oval. */
+.shower-fixture{--rail-shift:clamp(16.85px,1.872vw,32.5px)}
+.shower-rod{top:calc(26.5% + var(--rail-shift));height:44%;transform:none}
+.shower-support{left:39%;right:auto;height:calc(62.5% + var(--rail-shift) - 1px);transform:translateX(-50%);z-index:1}
+.shower-support::after{left:50%;bottom:-2px;transform:translateX(-50%)}
+/* Retain the same towel artwork, width, angle and mounting hardware. */
+.towel-bar{top:calc(clamp(15.5px,2.6vh,28.5px) - 32% - 2px)}
+@media (min-width:700px) and (min-height:460px) and (min-aspect-ratio:6/5) and (max-aspect-ratio:12/5){
+  .towel-bar{top:calc(-8% - 2px)}
+}
+@media(max-height:460px){.towel-bar{top:calc(14px - 32% - 2px)}}
+/* 1.5x height, original width and original lower edge. */
+.wall-nav button{position:relative;--old-arrow-height:29px;--original-offset:5px}
+.wall-nav button::before{position:absolute;left:50%;bottom:calc((100% - var(--old-arrow-height))/2 + var(--original-offset));height:calc(var(--old-arrow-height)*1.5);transform:translateX(-50%)}
+.wall-nav button:last-child::before{transform:translateX(-50%) rotate(180deg)}
+@media(max-width:699px){.wall-nav button{--old-arrow-height:25px;--original-offset:4px}}
+@media(max-height:460px){.wall-nav button{--old-arrow-height:23px;--original-offset:2px}}
 </style>
 <section><div class="shower-fixture" aria-hidden="true"><div class="shower-rod"></div><div class="shower-support"></div></div><div class="mast"><h1>Bathroom Cinema</h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main><div class="wall-nav" aria-label="Gallery scrolling"><button aria-label="Scroll left" onclick="pan(-1)"></button><button aria-label="Scroll right" onclick="pan(1)"></button></div></section>
 <footer class="wainscot"><div class="ledge" aria-hidden="true"></div><div class="towel-bar" aria-hidden="true"><span class="towel orange"></span><span class="towel pink"></span></div></footer>
