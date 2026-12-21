@@ -40,11 +40,9 @@ section::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:n
   background:linear-gradient(180deg,#537d9912 0%,transparent 14%,transparent 87%,#f4fcff14 100%);}
 .mast{position:relative;z-index:2;text-shadow:0 1px #ffffff30}
 main{position:relative;z-index:1}
-main button{outline:none;background:#292927;border-radius:0;
-  box-shadow:0 1px 2px #34414455;
-  border-top:clamp(2px,.28vw,4px) solid #373632;
-  border-bottom:clamp(2px,.28vw,4px) solid #373632;
-  border-left:1px solid #34343194;border-right:1px solid #34343194}
+main button{outline:none;background:transparent;border:0;border-radius:0;
+  --rail:clamp(2px,.28vw,4px);
+  box-shadow:0 calc(-1 * var(--rail)) #fff,0 var(--rail) #fff}
 main button img{object-fit:contain}
 main button:focus-visible{outline:3px solid #854d2b;outline-offset:4px}
 .shower-fixture{position:absolute;z-index:0;top:0;right:0;width:clamp(190px,29vw,390px);height:clamp(110px,16vh,155px);pointer-events:none}
@@ -124,7 +122,7 @@ footer.wainscot{overflow:visible;pointer-events:none}
 }
 @media(max-height:460px){.towel-bar{top:calc(14px - 32% - 2px)}}
 /* 1.875x the original height (25% taller again), 90% the width, same lower edge. */
-.wall-nav button{position:relative;--old-arrow-height:29px;--original-offset:5px}
+.wall-nav button{position:relative;bottom:4px;--old-arrow-height:29px;--original-offset:5px}
 .wall-nav button::before{position:absolute;left:50%;bottom:calc((100% - var(--old-arrow-height))/2 + var(--original-offset));height:calc(var(--old-arrow-height)*1.875);width:21.6px;transform:translateX(-50%)}
 .wall-nav button:last-child::before{transform:translateX(-50%) rotate(180deg)}
 @media(max-width:699px){.wall-nav button{--old-arrow-height:25px;--original-offset:4px}}
