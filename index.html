@@ -1,0 +1,117 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Bathroom Cinema · For Kris</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#293c42;background:#f6f2eb;font:16px Georgia,serif}
+section{background:linear-gradient(105deg,#b6cbd1,#d3e2e3 58%,#bfd2d7);padding:0 4vw 4vw}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:clamp(18px,2.4vw,38px) 0}
+h1{margin:0;font:normal clamp(22px,3vw,46px)/1.1 Georgia,serif;letter-spacing:-.035em}
+h1 em{font-size:.54em;letter-spacing:0;margin-left:.6em}
+.mast button{font:italic clamp(15px,1.5vw,21px) Georgia,serif;padding:12px 0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+@media(max-width:530px){h1 em{display:block;margin:5px 0 0;font-size:14px}}
+main{grid-template-columns:minmax(0,1fr);display:grid;gap:var(--g)}.row{display:flex;gap:var(--g)}.pair{min-width:0;display:flex;flex-direction:column;gap:var(--g)}
+button{cursor:pointer;border:0;background:none;color:inherit;padding:0;font:inherit}main button{display:block;min-width:0;background:#242322;outline:clamp(2px,.25vw,4px) solid #292825;box-shadow:0 2px 0 2px #37414532}
+main button:focus-visible{outline-offset:4px}
+button:focus-visible{outline:3px solid #af4816;outline-offset:3px}
+img{display:block;width:100%;height:100%}
+footer{height:66px;border-top:3px solid ivory;background:linear-gradient(#fffaf2,#ede6dd);box-shadow:0 7px 6px #40342e55;display:flex;align-items:center;justify-content:space-evenly;margin-bottom:48px}
+i{width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 38% 26%,#fff4b4,#ba862d 34%,#684315 76%);box-shadow:0 4px 3px #50310f88,0 0 0 4px #fffdf2,0 1px 3px 5px #887b6655}
+dialog{background:transparent;border:0;padding:0;color:white;width:96vw;max-width:none;overflow:visible}dialog::backdrop{background:#101516f5}dialog img{object-fit:contain;height:min(70dvh,calc(100dvh - 170px))}nav,header{display:flex;align-items:center;justify-content:space-between;text-align:center;gap:10px}nav button,header button{font:28px Arial;padding:8px 13px}header{font:13px monospace}nav{margin-top:12px;font-size:clamp(17px,2vw,25px)}small,a{color:#cad8d9;font:14px Arial}a{padding:6px}small{display:block;margin-top:7px}
+
+body{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+section{flex:1;min-height:0;display:flex;flex-direction:column;padding:0}
+.mast{padding:clamp(6px,2vh,25px) 4vw}
+main{display:flex;flex:1;min-height:0;align-items:center;overflow-x:auto;overflow-y:hidden;padding:0 4vw;scroll-padding:4vw;scrollbar-width:thin;scrollbar-color:#52696e66 transparent;overscroll-behavior-x:contain}
+.row{flex:none;flex-direction:column}
+main button{color:white;flex:none;width:100%}
+footer{flex:none;height:clamp(34px,7vh,68px);margin-bottom:2vh}
+footer button{font:26px Georgia;width:48px;height:100%}
+@media(max-height:460px){.mast{padding-block:0}footer{margin:0}h1 em{display:inline;margin-left:6px}}
+</style>
+<section><div class="mast"><h1>Bathroom Cinema <em>For Kris</em></h1><button id="choose" onclick="get('folder').click()">Choose Drive folder</button><input hidden type=file webkitdirectory multiple id=folder onchange="choose(this)"><button hidden id=shuffle onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
+<footer><button aria-label="Scroll left" onclick="pan(-1)">←</button><i></i><i></i><i></i><i></i><button aria-label="Scroll right" onclick="pan(1)">→</button></footer>
+<dialog aria-labelledby=title><header><span id=count></span><button aria-label=Close onclick="this.closest('dialog').close()">×</button></header><img id=still alt=""><nav><button aria-label=Previous onclick="show(pos-1)">←</button><div aria-live=polite><span id=title></span><small><span id=year></span> · <a target=_blank rel=noopener>IMDb ↗</a></small></div><button aria-label=Next onclick="show(pos+1)">→</button></nav></dialog>
+<script>
+// Match files from the selected Drive folder locally. No upload.
+const films = [
+  {"name": "The Shining", "year": "1980", "id": "0081505", "note": "Jack", "r": 1.7756729810568295, "drive": "The_Shining_1980_Jack_Smiling.png"},
+  {"name": "The Shining", "year": "1980", "id": "0081505", "note": "The red bathroom", "r": 1.7756729810568295, "drive": "The_Shining_1980_Red_Bathroom.png"},
+  {"name": "Minnie and Moskowitz", "year": "1971", "id": "0067433", "note": "", "r": 1.8479307025986524, "drive": "Minnie_and_Moskowitz_1971_Mustache.png"},
+  {"name": "Opening Night", "year": "1977", "id": "0079672", "note": "", "r": 1.814498933901919, "drive": "Opening_Night_1977_Bathroom.webp"},
+  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Print", "r": 1.7777777777777777, "drive": "28_Beautiful_Boy_2018_Stall_Floor_Print.tiff"},
+  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "With text", "r": 1.7777777777777777, "drive": "PROVISIONAL_Beautiful_Boy_2018_Stall_Floor_Text.webp"},
+  {"name": "Mean Girls", "year": "2004", "id": "0377092", "note": "", "r": 1.7777777777777777, "drive": "27_Mean_Girls_2004_Lunch.webp"},
+  {"name": "The Edge of Seventeen", "year": "2016", "id": "1878870", "note": "", "r": 1.871345029239766, "drive": "29_The_Edge_of_Seventeen_2016.webp"},
+  {"name": "Beautiful Boy", "year": "2018", "id": "1226837", "note": "Behind the scenes", "r": 0.66625, "drive": "28_Beautiful_Boy_2018_Behind_The_Scenes.webp"},
+  {"name": "True Detective", "year": "2014", "id": "2356777", "note": "Season 1", "r": 1.7777777777777777, "drive": "26_True_Detective_Mirror.webp"},
+  {"name": "The Walking Dead", "year": "2010", "id": "1520211", "note": "", "r": 1.3534591194968553, "drive": "25_The_Walking_Dead_Shaving.webp"},
+  {"name": "Punch-Drunk Love", "year": "2002", "id": "0272338", "note": "", "r": 2.397003745318352, "drive": "24_Punch_Drunk_Love_2002.webp"},
+  {"name": "Gremlins 2: The New Batch", "year": "1990", "id": "0099700", "note": "", "r": 1.7761332099907492, "drive": "22_Gremlins_2_1990_Wedding_Dress.webp"},
+  {"name": "American Beauty", "year": "1999", "id": "0169547", "note": "", "r": 1.5347721822541966, "drive": "23_American_Beauty_1999_Rose_Petal_Bath.webp"},
+  {"name": "Carrie", "year": "1976", "id": "0074285", "note": "", "r": 1.4017094017094016, "drive": "PROVISIONAL_Carrie_1976_Bathtub_Needs_HD.webp"},
+  {"name": "The Color of Pomegranates", "year": "1969", "id": "0063555", "note": "", "r": 1.370112945264987, "drive": "21_Color_of_Pomegranates_1969_Bathhouse.webp"},
+  {"name": "Sorry to Bother You", "year": "2018", "id": "5688932", "note": "", "r": 1.7772511848341233, "drive": "20_Sorry_to_Bother_You_2018_Toilet.webp"},
+  {"name": "Candyman", "year": "1992", "id": "0103919", "note": "", "r": 1.839080459770115, "drive": "19_Candyman_1992_Bathroom.webp"},
+  {"name": "The Sopranos", "year": "1999", "id": "0141842", "note": "No Show", "r": 1.7526041666666667, "drive": "09_The_Sopranos_No_Show.webp"},
+  {"name": "Shadows", "year": "1959", "id": "0053270", "note": "", "r": 1.3291828793774318, "drive": "PROVISIONAL_Shadows_Bathroom_Doorway.webp"},
+  {"name": "Ghost Dog: The Way of the Samurai", "year": "1999", "id": "0165798", "note": "", "r": 1.7810760667903525, "drive": "PROVISIONAL_Ghost_Dog_1999_Bathroom.webp"},
+  {"name": "A Woman Under the Influence", "year": "1974", "id": "0072417", "note": "", "r": 1.8479307025986524, "drive": "15_A_Woman_Under_the_Influence_Bathroom.webp"},
+  {"name": "Mikey and Nicky", "year": "1976", "id": "0074901", "note": "", "r": 1.8426103646833014, "drive": "13_Mikey_and_Nicky_Shaving.webp"},
+  {"name": "Donnie Darko", "year": "2001", "id": "0246578", "note": "", "r": 2.3529411764705883, "drive": "18_Donnie_Darko_2001_Bathroom_Mirror.webp"},
+  {"name": "Faces", "year": "1968", "id": "0062952", "note": "", "r": 1.7736842105263158, "drive": "PROVISIONAL_Faces_Bathroom_Doorway.webp"},
+  {"name": "Big Trouble in Little China", "year": "1986", "id": "0090728", "note": "", "r": 1.78173719376392, "drive": "PROVISIONAL_Big_Trouble_1986_Corporate_Restroom.png"},
+  {"name": "Pay Day", "year": "1922", "id": "0013486", "note": "", "r": 1.2911903160726295, "drive": "07_Pay_Day_1922_Production_Still.webp"},
+  {"name": "Gummo", "year": "1997", "id": "0119237", "note": "", "r": 1.7777777777777777, "drive": "03_Gummo_1997_Production_Still.jpeg"},
+  {"name": "Twin Peaks", "year": "1990", "id": "0098936", "note": "", "r": 1.3333333333333333, "drive": "17_Twin_Peaks_Cracked_Mirror.jpeg"},
+  {"name": "Gloria", "year": "1980", "id": "0080798", "note": "", "r": 1.4797687861271676, "drive": "16_Gloria_1980_Production_Still.webp"},
+  {"name": "Husbands", "year": "1970", "id": "0065867", "note": "", "r": 1.8532818532818534, "drive": "14_Husbands_Bathroom.webp"},
+  {"name": "The Killing of a Chinese Bookie", "year": "1976", "id": "0074749", "note": "", "r": 1.833810888252149, "drive": "12_Chinese_Bookie_1976_Shower.png"},
+  {"name": "Breaking Bad", "year": "2008", "id": "0903747", "note": "", "r": 1.7777777777777777, "drive": "11_Breaking_Bad_Walt_Shaving.webp"},
+  {"name": "The X-Files", "year": "1993", "id": "0106179", "note": "Hollywood A.D.", "r": 1.777150916784203, "drive": "10_X_Files_Hollywood_AD_Split_Screen.jpeg"},
+  {"name": "One Week", "year": "1920", "id": "0011541", "note": "", "r": 1.3333333333333333, "drive": "08_One_Week_1920_Bathtub_Improved.webp"},
+  {"name": "A Nightmare on Elm Street", "year": "1984", "id": "0087800", "note": "", "r": 1.7647058823529411, "drive": "06_Nightmare_on_Elm_Street_1984.webp"},
+  {"name": "Psycho", "year": "1960", "id": "0054215", "note": "", "r": 1.8461538461538463, "drive": "05_Psycho_1960_Shower.webp"},
+  {"name": "The Big Lebowski", "year": "1998", "id": "0118715", "note": "", "r": 1.8479307025986524, "drive": "04_The_Big_Lebowski_1998.png"},
+  {"name": "Mandy", "year": "2018", "id": "6998518", "note": "", "r": 2.39625, "drive": "02_Mandy_2018_Standing.webp"},
+  {"name": "The Assassination of Jesse James by the Coward Robert Ford", "year": "2007", "id": "0443680", "note": "", "r": 2.4, "drive": "01_Jesse_James_2007_Indoor_Bath.webp"}
+]
+const catalog = films.slice()
+function loadStill(img, f) { img.src = f.local }
+function choose(input) {
+  const selected = new Map(Array.from(input.files, file => [file.name,file]))
+  const matches = catalog.filter(f => selected.has(f.drive))
+  if (!matches.length) { input.value=''; alert('Select the bathroom cinema gallery folder.'); return }
+  for (const f of films) if (f.local) URL.revokeObjectURL(f.local)
+  films.length=0
+  for (const f of matches) {
+    f.local=URL.createObjectURL(selected.get(f.drive))
+    films.push(f)
+  }
+  shuffle()
+  get('choose').hidden=true
+  get('shuffle').hidden=false
+}
+const main=document.querySelector('main'),d=document.querySelector('dialog'),get=id=>document.getElementById(id)
+let pos=0,order=[],seed
+function shuffle(){for(let j=films.length-1;j;j--){let k=Math.floor(Math.random()*(j+1));[films[j],films[k]]=[films[k],films[j]]}seed=Math.random();layout();main.scrollLeft=0}
+function layout(){
+let H=Math.max(60,Math.min(main.clientHeight-32,main.clientWidth*1.6)),g=Math.max(10,Math.min(22,H*.029))
+main.style.setProperty('--g',g+'px');main.replaceChildren();order=[]
+function frame(f,h){let b=document.createElement('button'),im=new Image(),idx=order.push(f)-1;im.loading='lazy';loadStill(im,f,800);im.alt=f.name+' ('+f.year+') '+f.note;b.append(im);b.style.height=h+'px';b.onclick=()=>show(idx);return b}
+for(let j=0;j<films.length;){
+let row=document.createElement('div');row.className='row';main.append(row)
+let left=films.length-j,n=H<360?2:H<510?3:3+Math.floor((seed+j*.618)%1*2)
+if(left<=n+1)n=left
+let items=films.slice(j,j+n);j+=n
+let w=(H-g*(n-1))/items.reduce((a,f)=>a+1/f.r,0)
+row.style.width=w+'px'
+for(let f of items)row.append(frame(f,w/f.r))
+}}
+function pan(dir){main.scrollBy({left:dir*main.clientWidth*.78,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+main.onwheel=e=>{if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
+e.preventDefault();main.scrollLeft+=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?main.clientWidth:1)}
+document.onkeydown=e=>{if(d.open||e.altKey||e.metaKey||e.ctrlKey)return
+if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pan(e.key==='ArrowRight'?1:-1)}}
+function show(i){pos=(i+order.length)%order.length;let f=order[pos];get('still').alt=f.name;loadStill(get('still'),f,1920);get('title').textContent=f.name;get('year').textContent=f.year+(f.note?' · '+f.note:'');get('count').textContent=(pos+1)+' / '+order.length;d.querySelector('a').href='https://www.imdb.com/title/tt'+f.id+'/';if(!d.open)d.showModal()}
+d.onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)}
+d.onclick=e=>{if(e.target===d||e.target===get('still'))d.close()}
+onresize=()=>{if(!order.length)return;let ratio=main.scrollLeft/Math.max(1,main.scrollWidth-main.clientWidth);layout();main.scrollLeft=ratio*(main.scrollWidth-main.clientWidth)};
+</script></html>
