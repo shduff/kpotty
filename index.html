@@ -29,9 +29,57 @@ main{padding:0;gap:0;scrollbar-width:none;overflow-anchor:none}
 main::-webkit-scrollbar{display:none}
 .strip{display:flex;flex:none;align-items:center;gap:var(--g);padding-right:var(--g)}
 .row{align-items:center}
+
+/* Recreate the actual bathroom: muted painted plaster, a cream cap rail
+   and off-white vertical wainscot. These stay in place as the gallery loops. */
+body{background:#d5cec3;color:#2d393a}
+section{position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 29% 41%,#eee7cf36 0%,transparent 60%),
+  radial-gradient(ellipse at 92% 12%,#4e60654a 0%,transparent 48%),
+  linear-gradient(105deg,#a1aeaf 0%,#b2bebc 38%,#9bafb3 73%,#899ca0 100%);
+  box-shadow:inset 0 5px 28px #48565718}
+section::before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,#303d4230 0%,transparent 14%,transparent 87%,#e4e0cd1a 100%);}
+.mast{position:relative;z-index:2;text-shadow:0 1px #ffffff30}
+main{position:relative;z-index:1}
+main button{outline:none;background:#292927;border-radius:0;
+  box-shadow:0 1px 2px #34414455;
+  border-top:clamp(2px,.28vw,4px) solid #373632;
+  border-bottom:clamp(2px,.28vw,4px) solid #373632;
+  border-left:1px solid #34343194;border-right:1px solid #34343194}
+main button img{object-fit:contain}
+main button:focus-visible{outline:3px solid #854d2b;outline-offset:4px}
+.shower-rod{position:absolute;z-index:0;top:-26px;right:-66px;width:250px;height:82px;
+  transform:rotate(-22deg);border-radius:50%;border:6px solid #a5a29a;
+  border-color:#b1ada4 #8d8b83 #97988f #a8a69e;
+  box-shadow:inset 0 1px 2px #e5ded2,0 1px 2px #4b585642;
+  opacity:.65;pointer-events:none}
+.shower-rod::after{content:"";position:absolute;right:70px;top:-68px;width:3px;height:74px;
+  transform:rotate(22deg);background:linear-gradient(90deg,#787d78,#d1cfc4,#969b95)}
+footer.wainscot{position:relative;display:block;margin:0;height:clamp(72px,13vh,136px);
+  background:repeating-linear-gradient(90deg,#d7d3cd 0,#d7d3cd 44px,#bab7b0 45px,#e6e1d8 47px,#d7d3cd 49px);
+  border:0;box-shadow:none;color:#4e5552}
+.ledge{height:clamp(31px,5.2vh,57px);width:100%;display:flex;align-items:center;justify-content:space-between;
+  position:relative;z-index:3;padding:0 4vw;background:linear-gradient(#f1e9d8 0 5%,#e9e0d2 9%,#ddd5c9 92%,#cbc2b5 100%);
+  border-top:3px solid #f4ebd5;box-shadow:0 3px 3px #554b4152}
+footer button{font:24px Georgia;width:46px;height:100%;color:#4a504e}
+.wall-pin{position:absolute;z-index:1;right:13.5%;top:45%;width:17px;height:19px;border-radius:50%;
+  background:radial-gradient(ellipse at 45% 45%,#a65b45 0 17%,#60544c 20% 26%,#e0bd42 28% 63%,#f5d974 65% 81%,#bba15b 88%);
+  box-shadow:1px 2px 2px #62534155;transform:rotate(-17deg);pointer-events:none}
+.towel-bar{position:absolute;z-index:2;left:5.5%;top:calc(clamp(31px,5.2vh,57px) - 10px);
+  width:clamp(84px,13vw,180px);height:14px;background:linear-gradient(#858781,#e0e1dc 19%,#a1a29a 45%,#646965 80%,#9da19a);border-radius:7px;box-shadow:0 2px 2px #54544c37;pointer-events:none}
+.towel-bar::before,.towel-bar::after{content:"";position:absolute;top:-5px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 33% 28%,#e6e4da,#abadab 28%,#747a75 70%,#aeb0a9 81%,#b8b6ae 85%);z-index:-1}
+.towel-bar::before{left:-5px}.towel-bar::after{right:-5px}
+.towel{position:absolute;left:7px;top:3px;width:64%;height:clamp(70px,11vh,140px);
+  border-radius:9px 5px 0 0;transform:rotate(-1deg);background:repeating-linear-gradient(95deg,#bd5d30 0,#c86a37 13px,#b4582e 15px,#d17c42 36px);box-shadow:2px 0 4px #543f3440}
+.ledge button{position:relative;z-index:4}
+footer.wainscot{overflow:hidden}
+@media(max-height:460px){footer.wainscot{height:54px}.ledge{height:28px}.towel-bar{top:20px}.wall-pin{width:12px;height:14px}footer button{font-size:20px}}
+@media(max-width:530px){.shower-rod{right:-90px;width:210px;height:69px;top:-21px;opacity:.44}.wall-pin{right:20%}.mast{gap:20px}}
+
 </style>
-<section><div class="mast"><h1>Bathroom Cinema <em>For Kris</em></h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
-<footer><button aria-label="Scroll left" onclick="pan(-1)">←</button><i></i><i></i><i></i><i></i><button aria-label="Scroll right" onclick="pan(1)">→</button></footer>
+<section><div class="shower-rod" aria-hidden="true"></div><div class="mast"><h1>Bathroom Cinema <em>For Kris</em></h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
+<footer class="wainscot"><div class="ledge"><button aria-label="Scroll left" onclick="pan(-1)">←</button><span class="wall-pin" aria-hidden="true"></span><button aria-label="Scroll right" onclick="pan(1)">→</button></div><div class="towel-bar" aria-hidden="true"><span class="towel"></span></div></footer>
 <dialog aria-labelledby=title><header><span id=count></span><button aria-label=Close onclick="this.closest('dialog').close()">×</button></header><img id=still alt=""><nav><button aria-label=Previous onclick="show(pos-1)">←</button><div aria-live=polite><span id=title></span><small><span id=year></span> · <a target=_blank rel=noopener>IMDb ↗</a></small></div><button aria-label=Next onclick="show(pos+1)">→</button></nav></dialog>
 <script>
 // Each still uses a Drive file ID and its original width-to-height ratio.
