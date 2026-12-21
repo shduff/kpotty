@@ -27,7 +27,7 @@ footer button{font:26px Georgia;width:48px;height:100%}
 @media(max-height:460px){.mast{padding-block:0}footer{margin:0}h1 em{display:inline;margin-left:6px}}
 main{padding:0;gap:0;scrollbar-width:none;overflow-anchor:none}
 main::-webkit-scrollbar{display:none}
-.strip{display:flex;flex:none;align-items:center;gap:var(--g);padding-right:var(--g)}
+.cycle{display:flex;flex:none;align-items:center}.strip{display:flex;flex:none;align-items:center;gap:var(--g);padding-right:var(--g)}
 .row{align-items:center}
 
 /* Recreate the actual bathroom: muted painted plaster, a cream cap rail
@@ -133,76 +133,137 @@ function loadStill(img, f, size) {
   img.src = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + size
 }
 const main=document.querySelector('main'),d=document.querySelector('dialog'),get=id=>document.getElementById(id)
-let pos=0,order=[],seed
-function shuffle(){for(let j=films.length-1;j;j--){let k=Math.floor(Math.random()*(j+1));[films[j],films[k]]=[films[k],films[j]]}seed=Math.random();layout()}
-let span=0, origin=0
+// Nominal print widths (inches). One common scale is applied to every still;
+// the original image aspect ratio determines height.
+const printWidths={
+  "The Shining": 10,
+  "Minnie and Moskowitz": 8,
+  "Opening Night": 8,
+  "Beautiful Boy": 6,
+  "Mean Girls": 10,
+  "The Edge of Seventeen": 10,
+  "True Detective": 8,
+  "The Walking Dead": 10,
+  "Punch-Drunk Love": 8,
+  "Gremlins 2: The New Batch": 6,
+  "American Beauty": 10,
+  "Carrie": 6,
+  "The Color of Pomegranates": 12,
+  "Sorry to Bother You": 10,
+  "Candyman": 10,
+  "The Sopranos": 10,
+  "Shadows": 8,
+  "Ghost Dog: The Way of the Samurai": 10,
+  "A Woman Under the Influence": 10,
+  "Mikey and Nicky": 10,
+  "Donnie Darko": 12,
+  "Faces": 8,
+  "Big Trouble in Little China": 10,
+  "Pay Day": 12,
+  "Gummo": 14,
+  "Twin Peaks": 12,
+  "Gloria": 10,
+  "Husbands": 10,
+  "The Killing of a Chinese Bookie": 12,
+  "Breaking Bad": 8,
+  "The X-Files": 12,
+  "One Week": 12,
+  "A Nightmare on Elm Street": 14,
+  "Psycho": 14,
+  "The Big Lebowski": 12,
+  "Mandy": 16,
+  "The Assassination of Jesse James by the Coward Robert Ford": 14
+}
+const variants=4
+let pos=0,order=[],variantOrders=[],activeVariant=0,seed=Math.random(),span=0,origin=0
+function shuffle(){seed=Math.random();activeVariant=0;layout()}
 function layout(progress=0){
-  const H=Math.max(60,Math.min(main.clientHeight-32,main.clientWidth*1.6))
-  const g=Math.round(Math.max(10,Math.min(22,H*.029)))
+  const H=Math.max(60,Math.min(main.clientHeight-32,main.clientWidth*1.65))
+  const g=Math.round(Math.max(8,Math.min(20,H*.026)))
+  const scale=Math.min(H/26,main.clientWidth*.83/16)
   let state=Math.floor(seed*4294967296)
   function random(){
     state=(Math.imul(state,1664525)+1013904223)>>>0
     return state/4294967296
   }
-  main.style.setProperty('--g',g+'px')
-  order=films.slice()
-  const strip=document.createElement('div')
-  strip.className='strip'
-  span=0
-  for(let j=0;j<order.length;){
-    const row=document.createElement('div')
-    row.className='row'
-    const left=order.length-j
-    let n=H<360?2:H<510?3:3+Math.floor(random()*2)
-    if(left<=n+1)n=left
-    const items=order.slice(j,j+n)
-    // Vary both ends of each stack and let smaller frames sit off center.
-    const top=random()*.13*H, bottom=random()*.13*H
-    const widths=items.map(()=>.85+random()*.15)
-    const base=(H-top-bottom-g*(n-1))/items.reduce((sum,f,k)=>sum+widths[k]/f.r,0)
-    const w=Math.ceil(base*Math.max(...widths))
-    span+=w+g
-    row.style.width=w+'px'
-    row.style.transform='translateY('+((top-bottom)/2)+'px)'
-    items.forEach((f,k)=>{
-      const b=document.createElement('button'),im=new Image()
-      const width=base*widths[k]
-      b.dataset.index=j+k
-      b.style.width=width+'px'
-      b.style.height=width/f.r+'px'
-      b.style.transform='translateX('+((random()-.5)*(w-width))+'px)'
-      im.loading='lazy'
-      im.alt=f.name+' ('+f.year+') '+f.note
-      im.dataset.drive=f.drive
-      b.append(im)
-      row.append(b)
-    })
-    strip.append(row)
-    j+=n
+  function mix(items){
+    for(let j=items.length-1;j>0;j--){
+      const k=Math.floor(random()*(j+1))
+      ;[items[j],items[k]]=[items[k],items[j]]
+    }
+    return items
   }
-  // Identical neighboring strips keep native touch scrolling seamless.
-  const side=Math.max(2,Math.ceil(main.clientWidth/span)+1)
-  origin=span*side
-  const copies=[]
-  for(let i=-side;i<=side;i++){
-    const copy=i===0?strip:strip.cloneNode(true)
-    if(i!==0){
+  main.style.setProperty('--g',g+'px')
+  variantOrders=[]
+  const cycle=document.createElement('div')
+  cycle.className='cycle'
+  for(let v=0;v<variants;v++){
+    const pool=mix(films.map(f=>({f,w:scale*(printWidths[f.name]||10),h:scale*(printWidths[f.name]||10)/f.r})))
+    const sequence=[]
+    const strip=document.createElement('div')
+    strip.className='strip'
+    strip.dataset.layout=v
+    while(pool.length){
+      const items=[pool.shift()]
+      let used=items[0].h
+      // Give each stack a different vertical footprint and avoid rigid rows.
+      const target=H*(.78+random()*.22)
+      while(pool.length&&items.length<6){
+        const candidates=pool.map((p,i)=>({p,i})).filter(({p})=>used+g+p.h<=target)
+        if(!candidates.length)break
+        const first=items[0]
+        const ranked=candidates.map(({p,i})=>({
+          i,score:Math.abs(p.w-first.w)*.35+random()*scale*8-(p.h*.12)
+        })).sort((a,b)=>a.score-b.score)
+        const p=pool.splice(ranked[0].i,1)[0]
+        items.push(p);used+=g+p.h
+      }
+      mix(items)
+      const w=Math.max(...items.map(p=>p.w))
+      const row=document.createElement('div')
+      row.className='row'
+      row.style.width=w+'px'
+      row.style.transform='translateY('+((random()-.5)*Math.max(0,H-used))+'px)'
+      items.forEach(({f,w:width,h},k)=>{
+        const b=document.createElement('button'),im=new Image()
+        b.dataset.index=sequence.length
+        b.dataset.variant=v
+        b.dataset.printWidth=printWidths[f.name]||10
+        sequence.push(f)
+        b.style.width=width+'px'
+        b.style.height=h+'px'
+        b.style.transform='translateX('+((random()-.5)*(w-width))+'px)'
+        im.loading='lazy'
+        im.alt=f.name+' ('+f.year+') '+f.note
+        im.dataset.drive=f.drive
+        b.append(im);row.append(b)
+      })
+      strip.append(row)
+    }
+    variantOrders.push(sequence)
+    cycle.append(strip)
+  }
+  order=variantOrders[activeVariant]||variantOrders[0]
+  const copies=[cycle.cloneNode(true),cycle,cycle.cloneNode(true)]
+  copies.forEach((copy,i)=>{
+    if(i!==1){
       copy.setAttribute('aria-hidden','true')
       for(const b of copy.querySelectorAll('button'))b.tabIndex=-1
     }
     for(const im of copy.querySelectorAll('img'))loadStill(im,im.dataset,800)
-    copies.push(copy)
-  }
+  })
   main.replaceChildren(...copies)
+  span=cycle.getBoundingClientRect().width
+  origin=span
   main.scrollLeft=origin+progress*span
 }
 main.onclick=e=>{
   const b=e.target.closest('button')
-  if(b)show(Number(b.dataset.index))
+  if(b){activeVariant=Number(b.dataset.variant);order=variantOrders[activeVariant];show(Number(b.dataset.index))}
 }
 main.onscroll=()=>{
   const x=main.scrollLeft-origin
-  if(span && Math.abs(x)>span*1.25)main.scrollLeft=origin+x%span
+  if(span&&Math.abs(x)>span*.75)main.scrollLeft=origin+x-Math.sign(x)*span
 }
 function pan(dir){main.scrollBy({left:dir*main.clientWidth*.78,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 main.onwheel=e=>{if(e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return
@@ -212,5 +273,5 @@ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pan(e.key==='A
 function show(i){pos=(i+order.length)%order.length;let f=order[pos];get('still').alt=f.name;loadStill(get('still'),f,1920);get('title').textContent=f.name;get('year').textContent=f.year+(f.note?' · '+f.note:'');get('count').textContent=(pos+1)+' / '+order.length;d.querySelector('a').href='https://www.imdb.com/title/tt'+f.id+'/';if(!d.open)d.showModal()}
 d.onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)}
 d.onclick=e=>{if(e.target===d||e.target===get('still'))d.close()}
-onresize=()=>layout(span?(main.scrollLeft-origin)%span/span:0);shuffle()
+onresize=()=>layout(span?(main.scrollLeft-origin)%span/span:0);layout()
 </script></html>
