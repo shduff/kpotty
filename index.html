@@ -128,9 +128,17 @@ footer.wainscot{overflow:visible;pointer-events:none}
 @media(max-width:699px){.wall-nav button{--old-arrow-height:25px;--original-offset:4px}}
 @media(max-width:530px){.wall-nav button::before{width:18px}}
 @media(max-height:460px){.wall-nav button{--old-arrow-height:23px;--original-offset:2px}}
+/* Center both controls on the molding, clear of the towels. */
+.ledge .wall-nav{position:absolute;inset:0;height:100%;padding:0 3.8vw;padding-left:max(27vw,calc(158px - 2.7vw));pointer-events:none}
+.ledge .wall-nav button{pointer-events:auto;bottom:0}
+.ledge .wall-nav button::before{bottom:50%;height:min(76%,calc(var(--old-arrow-height)*1.875));transform:translate(-50%,50%)}
+.ledge .wall-nav button:last-child::before{transform:translate(-50%,50%) rotate(180deg)}
+@media(max-width:699px){.ledge .wall-nav{padding-left:calc(clamp(165px,48vw,240px) - 12px)}}
+.strip{position:relative;display:block;padding:0}
+.strip button{position:absolute}
 </style>
-<section><div class="shower-fixture" aria-hidden="true"><div class="shower-rod"></div><div class="shower-support"></div></div><div class="mast"><h1>Bathroom Cinema</h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main><div class="wall-nav" aria-label="Gallery scrolling"><button aria-label="Scroll left" onclick="pan(-1)"></button><button aria-label="Scroll right" onclick="pan(1)"></button></div></section>
-<footer class="wainscot"><div class="ledge" aria-hidden="true"></div><div class="towel-bar" aria-hidden="true"><span class="towel orange"></span><span class="towel pink"></span></div></footer>
+<section><div class="shower-fixture" aria-hidden="true"><div class="shower-rod"></div><div class="shower-support"></div></div><div class="mast"><h1>Bathroom Cinema</h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
+<footer class="wainscot"><div class="ledge"><div class="wall-nav" aria-label="Gallery scrolling"><button aria-label="Scroll left" onclick="pan(-1)"></button><button aria-label="Scroll right" onclick="pan(1)"></button></div></div><div class="towel-bar" aria-hidden="true"><span class="towel orange"></span><span class="towel pink"></span></div></footer>
 <dialog aria-labelledby=title><header><span id=count></span><button aria-label=Close onclick="this.closest('dialog').close()">×</button></header><img id=still alt=""><nav><button aria-label=Previous onclick="show(pos-1)">←</button><div aria-live=polite><span id=title></span><small><span id=year></span> · <a target=_blank rel=noopener>IMDb ↗</a></small></div><button aria-label=Next onclick="show(pos+1)">→</button></nav></dialog>
 <script>
 // Each still uses a Drive file ID and its original width-to-height ratio.
@@ -228,6 +236,38 @@ const printWidths={
 const variants=4
 let pos=0,order=[],variantOrders=[],activeVariant=0,seed=Math.random(),span=0,origin=0
 function shuffle(){seed=Math.random();activeVariant=0;layout()}
+// Split every intersected opening around the new print. Overlapping
+// openings let a later print bridge the edges of several earlier ones.
+function pack(pool,H,g,random){
+  const placed=[]
+  let free=[{x:0,y:0,r:pool.reduce((sum,p)=>sum+p.w+2*g,H),b:H+g}]
+  for(const p of pool){
+    const w=p.w+g,h=p.h+g
+    let best,score=Infinity
+    for(const rect of free){
+      if(rect.r-rect.x<w || rect.b-rect.y<h)continue
+      const slack=rect.b-rect.y-h
+      const cost=rect.x+Math.min(slack,H*.35)*.23+random()*H*.14
+      if(cost<score){best=rect;score=cost}
+    }
+    const x=best.x+random()*Math.min(g*.65,best.r-best.x-w)
+    const space=best.b-best.y-h
+    const inset=random()*Math.min(space*.5,H*.065)
+    const y=best.y+(random()<.5?inset:space-inset)
+    placed.push({...p,x,y})
+    const r=x+w,b=y+h,next=[]
+    for(const a of free){
+      if(a.x>=r||a.r<=x||a.y>=b||a.b<=y){next.push(a);continue}
+      if(x>a.x)next.push({...a,r:x})
+      if(r<a.r)next.push({...a,x:r})
+      if(y>a.y)next.push({...a,b:y})
+      if(b<a.b)next.push({...a,y:b})
+    }
+    free=next.filter((a,i)=>!next.some((q,j)=>i!==j&&q.x<=a.x&&q.y<=a.y&&q.r>=a.r&&q.b>=a.b&&
+      (j<i||q.x<a.x||q.y<a.y||q.r>a.r||q.b>a.b)))
+  }
+  return placed.sort((a,b)=>a.x+a.w/2-b.x-b.w/2)
+}
 function layout(progress=0){
   const H=Math.max(60,Math.min(main.clientHeight-32,main.clientWidth*1.65))
   const g=Math.round(Math.max(8,Math.min(20,H*.026)))
@@ -254,42 +294,20 @@ function layout(progress=0){
     const strip=document.createElement('div')
     strip.className='strip'
     strip.dataset.layout=v
-    while(pool.length){
-      const items=[pool.shift()]
-      let used=items[0].h
-      // Give each stack a different vertical footprint and avoid rigid rows.
-      const target=H*(.78+random()*.22)
-      while(pool.length&&items.length<6){
-        const candidates=pool.map((p,i)=>({p,i})).filter(({p})=>used+g+p.h<=target)
-        if(!candidates.length)break
-        const first=items[0]
-        const ranked=candidates.map(({p,i})=>({
-          i,score:Math.abs(p.w-first.w)*.35+random()*scale*8-(p.h*.12)
-        })).sort((a,b)=>a.score-b.score)
-        const p=pool.splice(ranked[0].i,1)[0]
-        items.push(p);used+=g+p.h
-      }
-      mix(items)
-      const w=Math.max(...items.map(p=>p.w))
-      const row=document.createElement('div')
-      row.className='row'
-      row.style.width=w+'px'
-      row.style.transform='translateY('+((random()-.5)*Math.max(0,H-used))+'px)'
-      items.forEach(({f,w:width,h},k)=>{
-        const b=document.createElement('button'),im=new Image()
-        b.dataset.index=sequence.length
-        b.dataset.variant=v
-        b.dataset.printWidth=printWidths[f.name]||10
-        sequence.push(f)
-        b.style.width=width+'px'
-        b.style.height=h+'px'
-        b.style.transform='translateX('+((random()-.5)*(w-width))+'px)'
-        im.loading='lazy'
-        im.alt=f.name+' ('+f.year+') '+f.note
-        im.dataset.drive=f.drive
-        b.append(im);row.append(b)
-      })
-      strip.append(row)
+    const placed=pack(pool,H,g,random)
+    strip.style.height=H+'px'
+    strip.style.width=Math.ceil(Math.max(...placed.map(p=>p.x+p.w))+g)+'px'
+    for(const {f,w,h,x,y} of placed){
+      const b=document.createElement('button'),im=new Image()
+      b.dataset.index=sequence.length
+      b.dataset.variant=v
+      b.dataset.printWidth=printWidths[f.name]||10
+      sequence.push(f)
+      Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+      im.loading='lazy'
+      im.alt=f.name+' ('+f.year+') '+f.note
+      im.dataset.drive=f.drive
+      b.append(im);strip.append(b)
     }
     variantOrders.push(sequence)
     cycle.append(strip)
