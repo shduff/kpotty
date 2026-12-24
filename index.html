@@ -78,6 +78,13 @@ footer.wainscot{position:relative;display:block;margin:0;height:clamp(72px,13vh,
 @media(max-width:530px){.mast{gap:20px}.shower-fixture{right:-38px;width:200px;opacity:.73}.towel-bar{left:-30px}.wall-nav{padding:0 3vw}.wall-nav button::before{width:20px;height:17px}}
 
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&amp;display=swap">
+<style>
+.dedication{position:absolute;right:max(9%,calc(3.8% + 50px));top:50%;transform:translateY(-50%);color:#555452;font:30px/1 Caveat,cursive;white-space:nowrap;pointer-events:none}
+@media(max-width:699px){.dedication{font-size:min(26px,4.5vw)}}
+@media(max-width:620px){.dedication{font-size:clamp(16px,5vw,21px);text-align:right;line-height:.94}.dedication span{display:block}}
+@media(max-height:460px){.dedication{font-size:17px}}
+</style>
 <link rel="stylesheet" href="bathroom-backdrop.css">
 <style>
 /* Keep the photographed wall, with independently positioned fixtures. */
@@ -142,7 +149,7 @@ footer.wainscot{overflow:visible;pointer-events:none}
 .ledge .wall-nav{z-index:5;padding-left:3.8vw;padding-right:3.8vw}
 </style>
 <section><div class="mast"><h1>Bathroom Cinema</h1><button onclick="shuffle()">Rearrange ↻</button></div><main aria-label="Bathroom cinema"></main></section>
-<footer class="wainscot"><div class="ledge"><div class="wall-nav" aria-label="Gallery scrolling"><button aria-label="Scroll left" onclick="pan(-1)"></button><button aria-label="Scroll right" onclick="pan(1)"></button></div></div><div class="towel-bar" aria-hidden="true"><span class="towel orange"></span><span class="towel pink"></span></div></footer>
+<footer class="wainscot"><div class="ledge"><span class="dedication">Merry Christmas <span>2026, my love.</span></span><div class="wall-nav" aria-label="Gallery scrolling"><button aria-label="Scroll left" onclick="pan(-1)"></button><button aria-label="Scroll right" onclick="pan(1)"></button></div></div><div class="towel-bar" aria-hidden="true"><span class="towel orange"></span><span class="towel pink"></span></div></footer>
 <dialog aria-labelledby=title><header><span id=count></span><button aria-label=Close onclick="this.closest('dialog').close()">×</button></header><img id=still alt=""><nav><button aria-label=Previous onclick="show(pos-1)">←</button><div aria-live=polite><span id=title></span><small><span id=year></span> · <a target=_blank rel=noopener>IMDb ↗</a></small></div><button aria-label=Next onclick="show(pos+1)">→</button></nav></dialog>
 <script>
 // Each still uses a Drive file ID and its original width-to-height ratio.
